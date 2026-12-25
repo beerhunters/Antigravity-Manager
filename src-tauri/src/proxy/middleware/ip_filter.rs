@@ -46,7 +46,6 @@ async fn ip_filter_with_security(
                 security_config.security_monitor.blacklist.enabled,
             )
         };
-        let _ = blacklist_enabled;
 
         // 1. 检查白名单 (如果启用白名单模式,只允许白名单 IP)
         if whitelist_enabled {
@@ -87,7 +86,7 @@ async fn ip_filter_with_security(
         }
 
         // 2. 检查黑名单
-        if security_config.security_monitor.blacklist.enabled {
+        if blacklist_enabled {
             match security_db::get_blacklist_entry_for_ip(ip) {
                 Ok(Some(entry)) => {
                     tracing::warn!("[IP Filter] IP {} is in blacklist, blocking", ip);

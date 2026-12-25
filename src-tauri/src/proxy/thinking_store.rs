@@ -192,7 +192,7 @@ impl ThinkingStore {
 
         self.sessions
             .retain(|_, e| e.last_access.elapsed() < idle_ttl());
-        let mut total_bytes: usize = self.sessions.iter().map(|e| e.total_bytes).sum();
+        let mut total_bytes: usize = self.sessions.iter().map(|e| e.bytes).sum();
         while (self.sessions.len() > MAX_SESSIONS || total_bytes > MAX_TOTAL_BYTES)
             && self.sessions.len() > 1
         {
@@ -206,7 +206,7 @@ impl ThinkingStore {
                 break;
             };
             if let Some((_, removed)) = self.sessions.remove(&oldest_key) {
-                total_bytes = total_bytes.saturating_sub(removed.total_bytes);
+                total_bytes = total_bytes.saturating_sub(removed.bytes);
             } else {
                 break;
             }

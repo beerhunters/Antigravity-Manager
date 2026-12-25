@@ -3247,12 +3247,16 @@ impl TokenManager {
                 {
                     latest["protected_models"] = serde_json::Value::Array(Vec::new());
                 }
-                let protected_models = latest["protected_models"].as_array_mut().unwrap();
-                if !protected_models
-                    .iter()
-                    .any(|model| model.as_str() == Some(&model_name_owned))
+                if let Some(protected_models) = latest
+                    .get_mut("protected_models")
+                    .and_then(|value| value.as_array_mut())
                 {
-                    protected_models.push(serde_json::Value::String(model_name_owned));
+                    if !protected_models
+                        .iter()
+                        .any(|model| model.as_str() == Some(&model_name_owned))
+                    {
+                        protected_models.push(serde_json::Value::String(model_name_owned));
+                    }
                 }
             })
             .await?;
